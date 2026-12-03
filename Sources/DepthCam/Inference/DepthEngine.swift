@@ -100,7 +100,9 @@ struct DepthMap: Sendable {
         let shape = array.shape.map(\.intValue)
         let (rows, columns) = (min(height, shape[shape.count - 2]), min(width, shape[shape.count - 1]))
         values.withUnsafeMutableBufferPointer { out in
-            array.withUnsafeBytes { raw, strides in
+            // Unlike withUnsafeMutableBytes, MLMultiArray.withUnsafeBytes passes no strides.
+            let strides = array.strides.map(\.intValue)
+            array.withUnsafeBytes { raw in
                 let rowStride = strides[strides.count - 2]
                 let columnStride = strides[strides.count - 1]
                 switch array.dataType {
