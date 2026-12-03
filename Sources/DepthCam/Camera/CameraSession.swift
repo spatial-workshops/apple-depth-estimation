@@ -222,10 +222,10 @@ final class CameraSession: NSObject, AVCaptureVideoDataOutputSampleBufferDelegat
                 if best == nil || score < best!.score { best = (format, range, score) }
             }
         }
-        guard let best else { return nil }
+        guard let found = best else { return nil }
         let wanted = CMTime(value: 1, timescale: CMTimeScale(targetFrameRate))
-        let duration = CMTimeMaximum(best.range.minFrameDuration, CMTimeMinimum(wanted, best.range.maxFrameDuration))
-        return (best.format, duration)
+        let duration = CMTimeMaximum(found.range.minFrameDuration, CMTimeMinimum(wanted, found.range.maxFrameDuration))
+        return (found.format, duration)
     }
 
     // MARK: AVCaptureVideoDataOutputSampleBufferDelegate

@@ -103,8 +103,8 @@ final class ModelLibrary {
                 ?? home.appendingPathComponent(".cache/huggingface/token")
             token = try? String(contentsOf: path, encoding: .utf8)
         }
-        guard let token = token?.trimmingCharacters(in: .whitespacesAndNewlines), !token.isEmpty else { return [:] }
-        return ["Authorization": "Bearer \(token)"]
+        guard let trimmed = token?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else { return [:] }
+        return ["Authorization": "Bearer \(trimmed)"]
     }
 
     private static func encodePath(_ path: String) -> String {
@@ -196,6 +196,9 @@ final class ModelLibrary {
         }
     }
 
+    /// Depth models first, then field-of-view models.
+    nonisolated private static func rank(_ kind: ModelKind) -> Int { kind == .fieldOfView ? 1 : 0 }
+
     private static func packages(from entries: [TreeEntry]) -> [RemotePackage] {
         var folders: [String: [RemotePackage.File]] = [:]
         var archives: [RemotePackage] = []
@@ -210,7 +213,7 @@ final class ModelLibrary {
             }
         }
         let packages = folders.map { RemotePackage(path: $0.key, files: $0.value, isArchive: false) } + archives
-        return packages.sorted { ($0.kind == .fieldOfView ? 1 : 0, $0.totalBytes) < ($1.kind == .fieldOfView ? 1 : 0, $1.totalBytes) }
+        return packages.sorted { (rank($0.kind), $0.totalBytes) < (rank($1.kind), $1.totalBytes) }
     }
 
     // MARK: Installed models
@@ -250,7 +253,7 @@ final class ModelLibrary {
             }
             found.append(InstalledModel(url: url, source: source, bytes: Self.size(of: url)))
         }
-        installed = found.sorted { ($0.kind == .fieldOfView ? 1 : 0, $0.bytes, $0.name) < ($1.kind == .fieldOfView ? 1 : 0, $1.bytes, $1.name) }
+        installed = found.sorted { (Self.rank($0.kind), $0.bytes, $0.name) < (Self.rank($1.kind), $1.bytes, $1.name) }
     }
 
     nonisolated private static func size(of folder: URL) -> Int64 {

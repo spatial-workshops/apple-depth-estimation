@@ -147,9 +147,9 @@ final class AppModel {
         defaults.set(id, forKey: "camera")
         resolutions = CameraCatalog.resolutions(of: id)
         let saved = defaults.string(forKey: "resolution.\(id)").flatMap(CameraResolution.init(id:))
-        let resolution = saved.flatMap { s in resolutions.first { $0 == s } }
+        let candidate = saved.flatMap { s in resolutions.first { $0 == s } }
             ?? CameraCatalog.defaultResolution(among: resolutions)
-        guard let resolution else {
+        guard let resolution = candidate else {
             cameraError = "This camera reports no video formats."
             return
         }

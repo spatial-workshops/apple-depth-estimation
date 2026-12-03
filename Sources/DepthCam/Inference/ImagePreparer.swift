@@ -95,8 +95,8 @@ func makeBGRABuffer(width: Int, height: Int) throws -> CVPixelBuffer {
     ]
     let status = CVPixelBufferCreate(
         kCFAllocatorDefault, width, height, kCVPixelFormatType_32BGRA, attributes as CFDictionary, &buffer)
-    guard status == kCVReturnSuccess, let buffer else {
+    guard status == kCVReturnSuccess, let result = buffer else {
         throw AppError("Cannot allocate a \(width)x\(height) image buffer (\(status)).")
     }
-    return buffer
+    return result
 }
